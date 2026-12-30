@@ -7,6 +7,7 @@
 מחלץ פרויקט מפוזר לתיקיית `projects/<slug>/` ייעודית, עם שלד קבצי ניהול:
 - `CLAUDE.md`: conventions מקומיים לפרויקט
 - `SESSION_BRIEF.md`: מצב נוכחי וצעד הבא
+- `TASK.md`: המשימה הנוכחית: מטרה, ראיון, כיוונים ובדיקות
 - `AGENTS.md`: אנשים מרכזיים ו-conventions לסוכנים
 - `access.md`: מערכות ומצביעים לגישות (בלי סודות)
 - `sessions-index.md`: אינדקס פגישות
@@ -21,13 +22,15 @@
 
 אם המשתמש עובד על כמה פרויקטים בתיקייה אחת, אפשר להציע את הסקיל. הביצוע עצמו תמיד דורש אישור.
 
+כשהמשתמש רוצה להתחיל פרויקט או משימה, ולא רק לסדר קבצים ("פרויקט חדש", "משימה חדשה", "בוא נתחיל לעבוד על X"): קרא את `references/new-task.md` לפני ההודעה הראשונה אליו, ועבוד לפיו. התוצר מתחיל אחרי שהמשתמש בחר כיוון והבדיקות כתובות ב-`TASK.md`.
+
 ## ⚠️ חוק ברזל
 
 ניוד קבצים קשה לביטול. שלב 3 (הצגה ואישור) חוסם, ואסור לנייד שום קובץ לפניו.
 
 ---
 
-## הזרימה: 7 שלבים
+## הזרימה של סידור פרויקט
 
 ### שלב 1: זיהוי הפרויקט
 
@@ -63,6 +66,7 @@
 ```
 assets/CLAUDE.template.md         → projects/<slug>/CLAUDE.md
 assets/SESSION_BRIEF.template.md  → projects/<slug>/SESSION_BRIEF.md
+assets/TASK.template.md           → projects/<slug>/TASK.md
 assets/AGENTS.template.md         → projects/<slug>/AGENTS.md
 assets/access.template.md         → projects/<slug>/access.md
 assets/sessions-index.template.md → projects/<slug>/sessions-index.md
@@ -81,7 +85,7 @@ assets/sessions-index.template.md → projects/<slug>/sessions-index.md
 ```
 **<שם> (<סוג קשר>):** `projects/<slug>/`
 - כל עבודה שקשורה ל-<שם>: בתיקייה הייעודית, שיש לה CLAUDE.md משלה
-- קבצי ליבה: SESSION_BRIEF.md, AGENTS.md, access.md, sessions-index.md
+- קבצי ליבה: SESSION_BRIEF.md, TASK.md, AGENTS.md, access.md, sessions-index.md
 - אם המשימה מתייחסת ל-<שם>, קרא קודם את projects/<slug>/CLAUDE.md
 - **טריגרים:** <שם>, <slug>, <מילות מפתח>, <שמות אנשים>
 ```

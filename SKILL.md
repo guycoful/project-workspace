@@ -1,12 +1,20 @@
 ---
 name: project-workspace
-description: "מארגן פרויקט מפוזר לתיקיית workspace ייעודית עם שלד קבצי ניהול מלא (CLAUDE.md, SESSION_BRIEF.md, AGENTS.md, access.md, sessions-index.md), מנייד קבצים קיימים באמצעות סקריפט, ורושם טריגרים לקריאה אוטומטית בסשנים הבאים. הפעלה: 'תיצור תיקיית פרויקט', 'workspace לפרויקט', 'תפריד את הפרויקט', 'תנייד לתיקייה', 'תבודד פרויקט X', 'extract project', 'הפרויקט מפוזר', 'רוצה תיקייה נפרדת', 'תארגן את פרויקט X', 'תיצור workspace ל-X', 'הפרויקט צריך בית משלו', 'תרכז את הקבצים של X'."
-version: 1.3.0
+description: "Use when a project's files are scattered in a shared folder and it needs its own workspace, or when starting a new project or task with an agent before the goal, the missing details and the acceptance checks are settled. הפעלה: 'תיצור תיקיית פרויקט', 'workspace לפרויקט', 'תפריד את הפרויקט', 'תנייד לתיקייה', 'תבודד פרויקט X', 'extract project', 'הפרויקט מפוזר', 'רוצה תיקייה נפרדת', 'תארגן את פרויקט X', 'תרכז את הקבצים של X', 'פרויקט חדש', 'משימה חדשה', 'בוא נתחיל לעבוד על X', 'תראיין אותי', 'תסגור את הלופ'."
+version: 1.4.0
 ---
 
-# project-workspace: חילוץ ובידוד פרויקטים ל-workspaces ייעודיים
+# project-workspace: תיקייה לכל פרויקט, ושיטת עבודה לכל משימה
 
 המטרה: לתת לכל תת-פרויקט של המשתמש תיקיית עבודה משלו, כדי שההקשר (Context Window) של הסוכן הראשי לא יתמלא ברעש, וכדי שההיסטוריה והזיכרון של כל פרויקט יישמרו במקום אחד.
+
+## מה המשתמש ביקש ?
+
+| הבקשה | מה עושים |
+|---|---|
+| לסדר פרויקט מפוזר | שלבים A עד D כאן |
+| להתחיל פרויקט או משימה | קרא את `<skill_dir>/references/new-task.md` לפני ההודעה הראשונה למשתמש, ועבוד לפיו. אם אין עוד תיקייה, הקם אותה בשלבים A עד D |
+| גם וגם | שניהם. האישור לניוד, המטרה והשאלות נשלחים בהודעה אחת |
 
 ## מונחים ומיקומים
 
@@ -17,6 +25,8 @@ version: 1.3.0
 * **תיקיית היעד לפרויקט:** `<workspace_root>/projects/<slug>/`
 * **קבצי תבניות השלד:** `<skill_dir>/assets/*.template.md`
 * **סקריפט האוטומציה:** `<skill_dir>/scripts/isolate_project.py`
+* **שיטת העבודה על משימה:** `<skill_dir>/references/new-task.md`
+* **בדיקת 7 השלבים:** `<skill_dir>/scripts/check_stages.py`
 * **רישום טריגרים ראשי:** `<workspace_root>/CLAUDE.md`
 * **רישום זיכרון:** `<workspace_root>/MEMORY.md` והקובץ `<workspace_root>/memory/project_<slug>_workspace.md`
 
@@ -30,6 +40,7 @@ version: 1.3.0
 4. **בלי ניחושים:** שדות לא ידועים (סיסמאות, כתובות IP, שמות שלא הוזכרו) נכתבים כ-`[לברר]` או `[טרם נקבע]`. אסור להמציא פרטים כדי למלא תבניות.
 5. **בלי סודות:** `access.md` מכיל רק מצביעים למיקום הסודות (`.env`, מנהל סיסמאות), אף פעם לא את הסוד עצמו.
 6. **עדכון זיכרון:** פרויקט לא נחשב גמור עד שיש לו קובץ `memory/project_<slug>_workspace.md` וקישור אליו ב-`MEMORY.md`.
+7. **בדיקות לפני תוצר:** במשימה חדשה, התוצר מתחיל אחרי שהמשתמש בחר כיוון והבדיקות כתובות ב-`TASK.md`. "סיימתי" נאמר אחרי ש-`check_stages.py` עבר.
 
 ---
 
@@ -100,7 +111,7 @@ python "<skill_dir>/scripts/isolate_project.py" "scratch/workspace_config.json"
 
 הסקריפט:
 1. בונה את `projects/<slug>/` ואת `sessions/`.
-2. ממלא את 5 התבניות מ-`assets/` (`{{NAME}}`, `{{SLUG}}`, `{{TYPE}}`, `{{DESCRIPTION}}`, `{{STAKEHOLDERS}}`, `{{DATE}}`) וכותב אותן ליעד בלי לדרוס קבצים קיימים.
+2. ממלא את 6 התבניות מ-`assets/` (`{{NAME}}`, `{{SLUG}}`, `{{TYPE}}`, `{{DESCRIPTION}}`, `{{STAKEHOLDERS}}`, `{{DATE}}`) וכותב אותן ליעד בלי לדרוס קבצים קיימים.
 3. מנייד את הקבצים (`git mv` אם יש Git, אחרת העברה רגילה).
 4. רושם את הפרויקט ב-`CLAUDE.md` הראשי, אם הקובץ קיים.
 5. יוצר את `memory/project_<slug>_workspace.md` ומוסיף מצביע ב-`MEMORY.md`, אם הקובץ קיים.
@@ -113,14 +124,16 @@ python "<skill_dir>/scripts/isolate_project.py" "scratch/workspace_config.json"
 
 1. **`CLAUDE.md`:** הנחיות העבודה לסוכנים בתוך ה-workspace. סעיף ה-conventions מותאם לסוג ההתקשרות (שעות, IP, מי מאשר מה).
 2. **`SESSION_BRIEF.md`:** לוח העבודה: מצב נוכחי וצעד הבא. מתעדכן בתחילת כל סשן ובסופו.
-3. **`AGENTS.md`:** אנשי הקשר בפרויקט, תפקידים וערוצי תקשורת.
-4. **`access.md`:** המערכות בפרויקט ודרכי הגישה, בלי סודות.
-5. **`sessions-index.md`:** אינדקס פגישות ושיחות, עם קישורים לסיכומים ב-`sessions/`.
+3. **`TASK.md`:** המשימה הנוכחית: חומר, מטרה, ראיון, כיוונים, בדיקות ומה היה חסר. מתמלא לפי `references/new-task.md`.
+4. **`AGENTS.md`:** אנשי הקשר בפרויקט, תפקידים וערוצי תקשורת.
+5. **`access.md`:** המערכות בפרויקט ודרכי הגישה, בלי סודות.
+6. **`sessions-index.md`:** אינדקס פגישות ושיחות, עם קישורים לסיכומים ב-`sessions/`.
 
 ---
 
 ## 🎯 בדיקת הצלחה
-* כל 5 קבצי הניהול קיימים ב-`projects/<slug>/`.
+* כל 6 קבצי הניהול קיימים ב-`projects/<slug>/`.
 * אם יש Git: `git status` מציג את הקבצים שנוידו כ-`renamed`.
 * `CLAUDE.md` הראשי מכיל את בלוק הפרויקט והטריגרים.
 * קיים `memory/project_<slug>_workspace.md` ויש אליו מצביע ב-`MEMORY.md`.
+* במשימה: `check_stages.py` מדפיס ✅ ב-7 השלבים.

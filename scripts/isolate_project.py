@@ -23,6 +23,7 @@ MAX_SCAN_BYTES = 2 * 1024 * 1024
 TEMPLATES = {
     "CLAUDE.template.md": "CLAUDE.md",
     "SESSION_BRIEF.template.md": "SESSION_BRIEF.md",
+    "TASK.template.md": "TASK.md",
     "AGENTS.template.md": "AGENTS.md",
     "access.template.md": "access.md",
     "sessions-index.template.md": "sessions-index.md",
@@ -194,7 +195,7 @@ def main():
             block = (
                 f"\n**{name} ({project_type}):** `projects/{slug}/`\n"
                 f"- כל עבודה שקשורה ל-{name}: בתיקייה הייעודית, שיש לה CLAUDE.md משלה\n"
-                f"- קבצי ליבה: `SESSION_BRIEF.md`, `AGENTS.md`, `access.md`, `sessions-index.md`\n"
+                f"- קבצי ליבה: `SESSION_BRIEF.md`, `TASK.md`, `AGENTS.md`, `access.md`, `sessions-index.md`\n"
                 f"- אם המשימה מתייחסת ל-{name}, קרא קודם את `projects/{slug}/CLAUDE.md`\n"
                 f"- **טריגרים:** {triggers_str}\n"
             )
